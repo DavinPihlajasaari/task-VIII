@@ -1,1 +1,10 @@
 /node_modules
+/.kilocode
+/graphify-out
+/coverage
+
+
+
+**.secret
+**.gitattributes
+AGENTS.md
