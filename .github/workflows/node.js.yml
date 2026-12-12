@@ -1,6 +1,9 @@
 # .github/workflows/node.js.yml
+# Continuous integration workflow: builds the project, runs the tests with
+# coverage, and reports the coverage results to Coveralls.
 name: Node.js CI
 
+# Triggers: run on every push to main and on every pull request targeting main
 on:
   push:
     branches: [ "main" ]
@@ -10,28 +13,45 @@ on:
 jobs:
   build:
 
+    # Run on a GitHub-hosted Ubuntu 24.04 virtual machine
     runs-on: ubuntu-24.04
 
+    # Matrix lets the job run once per listed Node.js version.
+    # Add more versions here (e.g. [22.x, 24.x]) to test several at once.
     strategy:
       matrix:
         node-version: [24.x]
 
     steps:
+    # Download the repository's code onto the runner
     - uses: actions/checkout@v7
+
+    # Install the requested Node.js version and cache npm's download cache
+    # between runs so dependency installs are faster
     - name: Use Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@v7
       with:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
+
+    # Clean, reproducible install based strictly on package-lock.json
     - run: npm ci
+
+    # Run the build script, but skip silently if package.json doesn't define one
     - run: npm run build --if-present
 
+    # Run the test suite and generate coverage data (including coverage/lcov.info)
     - name: Run tests with coverage
       run: npm run coverage
 
+    # Send the coverage report to Coveralls.
+    # `!cancelled()` makes this step run even if earlier steps failed,
+    # but not when the workflow run was manually cancelled.
     - name: Upload coverage to Coveralls
       if: ${{ !cancelled() }}
       uses: coverallsapp/github-action@v2
       with:
+        # Token automatically provided by GitHub, used to authenticate with Coveralls
         github-token: ${{ secrets.GITHUB_TOKEN }}
+        # Path to the LCOV coverage report produced by the coverage script
         file: coverage/lcov.info
