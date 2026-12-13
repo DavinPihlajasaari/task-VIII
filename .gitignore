@@ -1,4 +1,9 @@
 /node_modules
 /graphify-out
+/.kilo
 
 coverage/
+
+
+**.docx
+workspace-index.json
